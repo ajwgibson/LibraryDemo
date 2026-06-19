@@ -1,0 +1,161 @@
+@page
+@model LibraryDemo.RichCqrs.Pages.OverdueModel
+@{
+    ViewData["Title"] = "Overdue Loans";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Overdue Loans</h1>
+    <a class="btn btn-outline-secondary" asp-page="/Index">Back to Dashboard</a>
+</div>
+
+@if (TempData["StatusMessage"] is string statusMessage)
+{
+    <div class="alert alert-success" role="alert">
+        @statusMessage
+    </div>
+}
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-3">
+        <label class="form-label" for="patronId">Patron</label>
+        <select id="patronId" name="PatronId" class="form-select">
+            <option value="">All patrons</option>
+            @foreach (var patron in Model.PatronOptions)
+            {
+                if (Model.PatronId == patron.PatronId)
+                {
+                    <option value="@patron.PatronId" selected>@patron.Name (@patron.Email)</option>
+                }
+                else
+                {
+                    <option value="@patron.PatronId">@patron.Name (@patron.Email)</option>
+                }
+            }
+        </select>
+    </div>
+    <div class="col-md-4">
+        <label class="form-label" for="bookTitle">Book Title Contains</label>
+        <input id="bookTitle" name="BookTitleContains" value="@Model.BookTitleContains" class="form-control" />
+    </div>
+    <div class="col-md-2">
+        <label class="form-label" for="pageSize">Page Size</label>
+        <select id="pageSize" name="PageSize" class="form-select">
+            @if (Model.PageSize == 5)
+            {
+                <option selected>5</option>
+            }
+            else
+            {
+                <option>5</option>
+            }
+
+            @if (Model.PageSize == 10)
+            {
+                <option selected>10</option>
+            }
+            else
+            {
+                <option>10</option>
+            }
+
+            @if (Model.PageSize == 25)
+            {
+                <option selected>25</option>
+            }
+            else
+            {
+                <option>25</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-3 d-flex align-items-end gap-2">
+        <button type="submit" class="btn btn-primary">Apply</button>
+        <a class="btn btn-outline-secondary" asp-page="/Overdue">Reset</a>
+    </div>
+</form>
+
+@if (Model.OverdueLoans.TotalCount == 0)
+{
+    <div class="alert alert-success" role="alert">
+        No overdue loans right now.
+    </div>
+}
+else
+{
+    <p class="text-muted">
+        Showing @Model.OverdueLoans.Items.Count of @Model.OverdueLoans.TotalCount overdue loans.
+    </p>
+
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Loan Id</th>
+                    <th>Patron</th>
+                    <th>Book</th>
+                    <th>Due Date (UTC)</th>
+                    <th>Days Overdue</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var loan in Model.OverdueLoans.Items)
+            {
+                <tr>
+                    <td>@loan.LoanId</td>
+                    <td>@loan.PatronName</td>
+                    <td>@loan.BookTitle</td>
+                    <td>@loan.DueDate.ToString("yyyy-MM-dd")</td>
+                    <td>@loan.DaysOverdue</td>
+                    <td>
+                        @if (loan.CanExtend)
+                        {
+                            <a class="btn btn-sm btn-outline-primary"
+                               asp-page="/Loans/Extend"
+                               asp-route-loanId="@loan.LoanId"
+                               asp-route-returnTo="/Overdue"
+                               asp-route-returnPageNumber="@Model.OverdueLoans.PageNumber"
+                               asp-route-returnPageSize="@Model.PageSize"
+                               asp-route-returnPatronId="@Model.PatronId"
+                               asp-route-returnBookTitleContains="@Model.BookTitleContains">Extend Loan</a>
+                        }
+                        else
+                        {
+                            <button type="button" class="btn btn-sm btn-outline-secondary" disabled>Extend Loan</button>
+                            @if (!string.IsNullOrWhiteSpace(loan.CannotExtendReason))
+                            {
+                                <div class="small text-muted">@loan.CannotExtendReason</div>
+                            }
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+
+    <nav aria-label="Overdue loans pages">
+        <ul class="pagination">
+            <li class="page-item @(Model.HasPreviousPage ? string.Empty : "disabled")">
+                <a class="page-link"
+                   asp-page="/Overdue"
+                   asp-route-PageNumber="@Model.PreviousPageNumber"
+                   asp-route-PageSize="@Model.PageSize"
+                   asp-route-PatronId="@Model.PatronId"
+                   asp-route-BookTitleContains="@Model.BookTitleContains">Previous</a>
+            </li>
+            <li class="page-item disabled">
+                <span class="page-link">Page @Model.OverdueLoans.PageNumber of @Math.Max(1, Model.OverdueLoans.TotalPages)</span>
+            </li>
+            <li class="page-item @(Model.HasNextPage ? string.Empty : "disabled")">
+                <a class="page-link"
+                   asp-page="/Overdue"
+                   asp-route-PageNumber="@Model.NextPageNumber"
+                   asp-route-PageSize="@Model.PageSize"
+                   asp-route-PatronId="@Model.PatronId"
+                   asp-route-BookTitleContains="@Model.BookTitleContains">Next</a>
+            </li>
+        </ul>
+    </nav>
+}

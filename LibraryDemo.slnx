@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="LibraryDemo.Anemic.Tests/LibraryDemo.Anemic.Tests.csproj" />
+  <Project Path="LibraryDemo.Anemic/LibraryDemo.Anemic.csproj" />
+  <Project Path="LibraryDemo.RichCqrs.Tests/LibraryDemo.RichCqrs.Tests.csproj" />
+  <Project Path="LibraryDemo.RichCqrs/LibraryDemo.RichCqrs.csproj" />
+</Solution>

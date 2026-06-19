@@ -1,0 +1,41 @@
+@page
+@model LibraryDemo.RichCqrs.Pages.Loans.ExtendModel
+@{
+    ViewData["Title"] = "Extend Loan";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Extend Loan</h1>
+    <a class="btn btn-outline-secondary" asp-page="/Index">Back to Dashboard</a>
+</div>
+
+@if (Model.Result is not null)
+{
+    <div class="alert alert-success" role="alert">
+        Loan @Model.Result.LoanId extended. New due date (UTC): @Model.Result.NewDueDate.ToString("yyyy-MM-dd"). Renewal count: @Model.Result.RenewalCount.
+    </div>
+}
+
+<form method="post" class="row g-3">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <input asp-for="ReturnTo" type="hidden" />
+    <input asp-for="ReturnPageNumber" type="hidden" />
+    <input asp-for="ReturnPageSize" type="hidden" />
+    <input asp-for="ReturnPatronId" type="hidden" />
+    <input asp-for="ReturnBookTitleContains" type="hidden" />
+
+    <div class="col-md-3">
+        <label asp-for="Input.LoanId" class="form-label"></label>
+        <input asp-for="Input.LoanId" class="form-control" />
+        <span asp-validation-for="Input.LoanId" class="text-danger"></span>
+    </div>
+
+    <div class="col-12">
+        <button type="submit" class="btn btn-primary">Extend Loan</button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,59 @@
+@page
+@model LibraryDemo.Anemic.Pages.Loans.RegisterModel
+@{
+    ViewData["Title"] = "Register Loan";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Register Loan</h1>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-primary" asp-page="/Loans/Extend">Go to Extend Loan</a>
+        <a class="btn btn-outline-secondary" asp-page="/Index">Back to Dashboard</a>
+    </div>
+</div>
+
+<div class="alert alert-secondary" role="alert">
+    Need test data first? <a asp-page="/Admin/Seed" class="alert-link">Seed demo patrons and loans</a>.
+</div>
+
+@if (Model.Result is not null)
+{
+    <div class="alert alert-success" role="alert">
+        Loan registered. Loan Id: @Model.Result.LoanId, Due Date (UTC): @Model.Result.DueDate.ToString("yyyy-MM-dd")
+    </div>
+}
+
+<form method="post" class="row g-3">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="col-md-3">
+        <label asp-for="Input.PatronId" class="form-label"></label>
+        <select asp-for="Input.PatronId" asp-items="Model.PatronOptions" class="form-select">
+            <option value="">Select a patron</option>
+        </select>
+        <span asp-validation-for="Input.PatronId" class="text-danger"></span>
+    </div>
+
+    @if (Model.PatronOptions.Count == 0)
+    {
+        <div class="col-12">
+            <div class="alert alert-warning mb-0" role="alert">
+                No patrons found. <a asp-page="/Admin/Seed" class="alert-link">Seed demo data</a> first.
+            </div>
+        </div>
+    }
+
+    <div class="col-md-6">
+        <label asp-for="Input.BookTitle" class="form-label"></label>
+        <input asp-for="Input.BookTitle" class="form-control" />
+        <span asp-validation-for="Input.BookTitle" class="text-danger"></span>
+    </div>
+
+    <div class="col-12">
+        <button type="submit" class="btn btn-primary">Register Loan</button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,32 @@
+@page
+@model LibraryDemo.Anemic.Pages.Admin.SeedModel
+@{
+    ViewData["Title"] = "Seed Demo Data";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Seed Demo Data</h1>
+    <a class="btn btn-outline-secondary" asp-page="/Index">Back to Dashboard</a>
+</div>
+
+<p class="text-muted">Creates a few demo patrons and loans if the database is empty.</p>
+
+<form method="post">
+    <button type="submit" class="btn btn-primary">Seed Demo Data</button>
+</form>
+
+@if (Model.Result is not null)
+{
+    if (Model.Result.DataWasSeeded)
+    {
+        <div class="alert alert-success mt-3" role="alert">
+            Seeded @Model.Result.PatronsCreated patrons and @Model.Result.LoansCreated loans.
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info mt-3" role="alert">
+            Seed skipped because patrons already exist.
+        </div>
+    }
+}
